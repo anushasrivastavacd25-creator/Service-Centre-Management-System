@@ -1,0 +1,30 @@
+@if (auth.isLoggedIn()) {
+  <header class="appbar" [class.menu-open]="menuOpen()">
+    <a class="brand" routerLink="/dashboard">
+      <img src="logo-mark.png" alt="" width="38" height="42">
+      <img class="word" src="logo-word.png" alt="PitLog">
+    </a>
+
+    <button type="button" class="menu-button" aria-label="Menu" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+      <i class="bi" [class.bi-list]="!menuOpen()" [class.bi-x-lg]="menuOpen()"></i>
+    </button>
+
+    <nav class="nav-list" aria-label="Main navigation">
+      @for (l of links; track l.path) {
+        <a class="nav-item" [routerLink]="l.path" routerLinkActive="active">{{ l.label }}</a>
+      }
+    </nav>
+
+    <div class="user">
+      <span class="avatar">{{ initials() }}</span>
+      <span class="user-name">{{ auth.user()?.fullName }}</span>
+      <button type="button" class="btn btn-quiet btn-sm" (click)="auth.logout()">Sign out</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+} @else {
+  <router-outlet />
+}

@@ -1,0 +1,430 @@
+{
+  "info": {
+    "name": "Service Centre API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login (saves the token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Call without a token (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/customers",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "03 Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/dashboard"
+      }
+    },
+    {
+      "name": "04 Create customer (saves id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Test Customer\",\n  \"phone\": \"9811122233\",\n  \"email\": \"test@example.com\",\n  \"address\": \"Bengaluru\",\n  \"status\": \"ACTIVE\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('customerId', j.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Same name, different phone is allowed (saves id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Test Customer\",\n  \"phone\": \"9811122244\",\n  \"status\": \"ACTIVE\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('customerId2', j.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Same name + same phone (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Test Customer\",\n  \"phone\": \"9811122233\",\n  \"status\": \"ACTIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "07 Phone not 10 digits (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerName\": \"Bad Phone\",\n  \"phone\": \"12345\",\n  \"status\": \"ACTIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "08 Create vehicle for customer 1",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/vehicles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleNumber\": \"KA09ZZ0001\",\n  \"customerId\": \"{{customerId}}\",\n  \"make\": \"Tata\",\n  \"model\": \"Nexon\",\n  \"year\": 2022,\n  \"status\": \"ACTIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "09 Duplicate vehicle number (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/vehicles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleNumber\": \"ka 09 zz 0001\",\n  \"customerId\": \"{{customerId}}\",\n  \"make\": \"Tata\",\n  \"model\": \"Nexon\",\n  \"year\": 2022,\n  \"status\": \"ACTIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "10 Vehicle for unknown customer (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/vehicles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleNumber\": \"KA09ZZ0002\",\n  \"customerId\": 999999,\n  \"make\": \"Tata\",\n  \"model\": \"Nexon\",\n  \"year\": 2022,\n  \"status\": \"ACTIVE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "11 Create technician (saves id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/technicians",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Technician\",\n  \"specialization\": \"Engine\",\n  \"phone\": \"9822233344\",\n  \"availability\": \"AVAILABLE\",\n  \"status\": \"ACTIVE\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('technicianId', j.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Create booking",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"vehicleNumber\": \"KA09ZZ0001\",\n  \"serviceType\": \"Periodic Service\",\n  \"bookingDate\": \"2026-12-30\",\n  \"status\": \"PENDING\",\n  \"notes\": \"First service\"\n}"
+        }
+      }
+    },
+    {
+      "name": "13 Booking with another customer's vehicle (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/bookings",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"{{customerId2}}\",\n  \"vehicleNumber\": \"KA09ZZ0001\",\n  \"serviceType\": \"Periodic Service\",\n  \"bookingDate\": \"2026-12-30\",\n  \"status\": \"PENDING\"\n}"
+        }
+      }
+    },
+    {
+      "name": "14 Create job card (OPEN, no technician) (saves id)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/job-cards",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"vehicleNumber\": \"KA09ZZ0001\",\n  \"technicianId\": null,\n  \"status\": \"OPEN\",\n  \"estimatedCost\": 2500,\n  \"issueDescription\": \"Engine noise\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('jobCardId', j.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Negative cost (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/job-cards",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"vehicleNumber\": \"KA09ZZ0001\",\n  \"status\": \"OPEN\",\n  \"estimatedCost\": -100,\n  \"issueDescription\": \"x\"\n}"
+        }
+      }
+    },
+    {
+      "name": "16 Start without technician (400)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/job-cards/{{jobCardId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        }
+      }
+    },
+    {
+      "name": "17 Assign technician",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/job-cards/{{jobCardId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"vehicleNumber\": \"KA09ZZ0001\",\n  \"technicianId\": \"{{technicianId}}\",\n  \"status\": \"OPEN\",\n  \"estimatedCost\": 2500,\n  \"issueDescription\": \"Engine noise\"\n}"
+        }
+      }
+    },
+    {
+      "name": "18 Start job (technician becomes BUSY)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/job-cards/{{jobCardId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}"
+        }
+      }
+    },
+    {
+      "name": "19 Technicians (check BUSY)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base}}/technicians"
+      }
+    },
+    {
+      "name": "20 Complete job (technician AVAILABLE again)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base}}/job-cards/{{jobCardId}}/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"COMPLETED\"\n}"
+        }
+      }
+    },
+    {
+      "name": "21 Delete completed job (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base}}/job-cards/{{jobCardId}}"
+      }
+    },
+    {
+      "name": "22 Delete customer in use (409)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base}}/customers/{{customerId}}"
+      }
+    },
+    {
+      "name": "23 Log out",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base}}/auth/logout"
+      }
+    }
+  ]
+}

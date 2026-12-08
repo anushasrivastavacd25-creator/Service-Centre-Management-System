@@ -1,0 +1,65 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Dashboard</h1>
+      <p>
+        @if (data(); as d) {
+          {{ onTheFloor() }} {{ onTheFloor() === 1 ? 'job card is' : 'job cards are' }} on the floor right now.
+        } @else {
+          {{ loading() ? 'Loading the workshop board...' : 'The workshop board is not available.' }}
+        }
+      </p>
+    </div>
+    <button type="button" class="btn btn-quiet" (click)="load()">Refresh</button>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+  }
+
+  @let d = data();
+
+  <div class="overview mb-4">
+    <section class="card board" aria-label="Job cards by status">
+      <a routerLink="/job-cards" class="lane open"><strong>{{ d?.openJobCards ?? '-' }}</strong>Open</a>
+      <a routerLink="/job-cards" class="lane progress-lane"><strong>{{ d?.inProgressJobCards ?? '-' }}</strong>In progress</a>
+      <a routerLink="/job-cards" class="lane done"><strong>{{ d?.completedJobCards ?? '-' }}</strong>Completed</a>
+    </section>
+
+    <section class="card totals" aria-label="Totals">
+      <a routerLink="/customers">Customers<strong>{{ d?.totalCustomers ?? '-' }}</strong></a>
+      <a routerLink="/vehicles">Vehicles<strong>{{ d?.totalVehicles ?? '-' }}</strong></a>
+      <a routerLink="/bookings">Bookings<strong>{{ d?.totalBookings ?? '-' }}</strong></a>
+      <a routerLink="/technicians">Technicians available<strong>{{ d?.availableTechnicians ?? '-' }}</strong></a>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h2>Latest job cards</h2>
+      <a routerLink="/job-cards" class="small fw-semibold">All job cards</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr><th>Job card</th><th>Vehicle</th><th>Customer</th><th>Technician</th><th>Est. cost</th><th>Status</th><th>Created</th></tr>
+        </thead>
+        <tbody>
+          @for (c of d?.recentJobCards ?? []; track c.id) {
+            <tr>
+              <td><span class="job-no">{{ c.jobCardNumber }}</span></td>
+              <td><span class="plate">{{ c.vehicleNumber }}</span></td>
+              <td>{{ c.customerName }}<span class="who-id">#{{ c.customerId }}</span></td>
+              <td>{{ c.technicianName || 'Unassigned' }}</td>
+              <td class="text-nowrap">₹{{ c.estimatedCost | number: '1.0-2' }}</td>
+              <td><span class="badge" [class]="statusClass(c.status)">{{ c.status | label }}</span></td>
+              <td class="text-nowrap small text-muted">{{ c.createdAt | date: 'dd MMM yyyy, HH:mm' }}</td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="text-center text-muted py-4">{{ loading() ? 'Loading...' : 'No job cards yet. Create the first one from Job cards.' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,116 @@
+/* Fonts are bundled (no network needed) */
+@import '@fontsource/archivo/latin-400.css';
+@import '@fontsource/archivo/latin-500.css';
+@import '@fontsource/archivo/latin-600.css';
+@import '@fontsource/archivo/latin-700.css';
+@import '@fontsource/montserrat/latin-700.css';
+@import '@fontsource/montserrat/latin-800.css';
+
+/* PitLog design tokens, taken from the logo. Bootstrap 5 is re-themed through its own CSS variables. */
+:root {
+  --navy: #0f1b30;
+  --orange: #e5640a;          /* markers and accents */
+  --orange-button: #bd5106;   /* darker so white text stays readable */
+  --teal: #1396ad;
+  --teal-text: #0b7285;
+  --green: #2b8a57;
+  --paper: #f4f6f8;
+  --line: #d9dee6;
+  --muted: #5d687a;
+  --display: 'Montserrat', 'Archivo', system-ui, sans-serif;
+
+  --bs-primary: #0b7285;
+  --bs-primary-rgb: 11, 114, 133;
+  --bs-link-color: #0b7285;
+  --bs-link-color-rgb: 11, 114, 133;
+  --bs-link-hover-color: #0f1b30;
+  --bs-body-font-family: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-body-color: #0f1b30;
+  --bs-body-bg: #f4f6f8;
+  --bs-border-color: #d9dee6;
+  --bs-secondary-color: #5d687a;
+}
+
+body { background: var(--paper); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: -0.01em; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+
+/* ---------- page structure ---------- */
+.page { max-width: 1240px; margin: 0 auto; }
+.page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.page-head h1 { font-size: 1.7rem; font-weight: 800; margin: 0; }
+.page-head p { color: var(--muted); margin: 2px 0 0; }
+.head-actions { display: flex; gap: 8px; }
+
+/* ---------- surfaces: flat, thin border, small radius ---------- */
+.card { --bs-card-bg: #fff; border-color: var(--line); border-radius: 6px; }
+.card-header { background: #fff; padding: 12px 16px; }
+.card-header h2 { font-size: 1rem; margin: 0; }
+.form-panel { border-top: 3px solid var(--navy); }
+.alert { border-radius: 6px; }
+
+/* ---------- forms ---------- */
+.form-label { font-weight: 600; font-size: 0.83rem; margin-bottom: 4px; }
+.form-control, .form-select { border-radius: 4px; border-color: #c3cbd6; background-color: #fff; }
+.form-control:focus { background-color: #fff; }
+.form-control:disabled, .form-select:disabled { background-color: #eceff3; }
+.form-control:focus, .form-select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(19, 150, 173, 0.2); }
+.form-control.ng-invalid.ng-touched, .form-control.ng-invalid.ng-dirty { border-color: #c5281c; }
+.field-hint { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+.field-hint.error { color: #b42318; }
+
+/* ---------- buttons ---------- */
+.btn { border-radius: 4px; font-weight: 600; }
+.btn-primary {
+  --bs-btn-bg: var(--orange-button); --bs-btn-border-color: var(--orange-button);
+  --bs-btn-hover-bg: #9f4404; --bs-btn-hover-border-color: #9f4404;
+  --bs-btn-active-bg: #8a3b03; --bs-btn-active-border-color: #8a3b03;
+  --bs-btn-disabled-bg: var(--orange-button); --bs-btn-disabled-border-color: var(--orange-button);
+}
+.btn-quiet {
+  --bs-btn-color: var(--navy); --bs-btn-bg: #fff; --bs-btn-border-color: #c3cbd6;
+  --bs-btn-hover-color: var(--navy); --bs-btn-hover-bg: #eceff3; --bs-btn-hover-border-color: #aab4c2;
+  --bs-btn-active-color: var(--navy); --bs-btn-active-bg: #e2e6ec; --bs-btn-active-border-color: #aab4c2;
+}
+.btn-row { border: 0; background: none; color: var(--muted); padding: 4px 8px; border-radius: 4px; }
+.btn-row:hover { background: #e9edf2; color: var(--navy); }
+.btn-row.danger:hover { background: #fdecea; color: #b42318; }
+
+/* ---------- tables ---------- */
+.table { --bs-table-bg: transparent; margin-bottom: 0; }
+.table > :not(caption) > * > * { padding: 0.7rem 0.85rem; border-bottom-color: #e8ebf0; }
+.table thead th { color: var(--muted); font-weight: 600; font-size: 0.82rem; border-bottom: 2px solid var(--navy); white-space: nowrap; }
+.table tbody tr:last-child > * { border-bottom: 0; }
+.table-hover > tbody > tr:hover > * { --bs-table-hover-bg: #f6f9fb; }
+.row-id, .who-id { color: var(--muted); }
+.who-id { font-size: 0.78rem; margin-left: 4px; }
+
+/* ---------- vehicle registration, drawn like a number plate ---------- */
+.plate {
+  display: inline-block;
+  padding: 1px 8px;
+  background: #fff;
+  border: 1.5px solid var(--navy);
+  border-left: 7px solid #1d4f9c;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.job-no { font-weight: 700; white-space: nowrap; }
+
+/* ---------- status: a small hexagon (from the logo) and plain words ---------- */
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 0; font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+.badge::before { content: ''; width: 9px; height: 10px; background: currentColor; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+.badge.bg-success   { background: none !important; color: #1f7347 !important; }
+.badge.bg-primary   { background: none !important; color: var(--teal-text) !important; }
+.badge.bg-warning   { background: none !important; color: var(--orange-button) !important; }
+.badge.bg-secondary { background: none !important; color: var(--muted) !important; }
+
+@media (max-width: 575.98px) {
+  .page-head h1 { font-size: 1.4rem; }
+}
+
+/* keeps hidden header text inside the scrolling table on phones */
+.table-responsive { position: relative; }

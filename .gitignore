@@ -1,0 +1,18 @@
+# Angular
+node_modules/
+dist/
+.angular/
+
+# Spring Boot
+target/
+
+# Secrets
+.env
+.env.*
+backend/src/main/resources/application.properties
+
+# IDE
+.idea/
+*.iml
+
+.vscode/

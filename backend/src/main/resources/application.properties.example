@@ -1,0 +1,21 @@
+server.port=8080
+
+# Credentials come from environment variables - never commit passwords
+spring.datasource.url=jdbc:mysql://localhost:3306/service_centre?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+spring.datasource.username=${DB_USER}
+spring.datasource.password=${DB_PASS}
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.open-in-view=false
+spring.jpa.show-sql=false
+spring.jackson.serialization.write-dates-as-timestamps=false
+
+app.cors.allowed-origin=${CORS_ORIGIN:http://localhost:4200,http://127.0.0.1:4200}
+
+# Insert demo data on first start when the tables are empty
+app.seed-demo-data=${SEED_DEMO_DATA:true}
+
+# Sign-in. The first account is created automatically when no users exist.
+app.auth.admin-username=${ADMIN_USER}
+app.auth.admin-password=${ADMIN_PASS}
+app.auth.session-hours=8

@@ -1,0 +1,125 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Service bookings</h1>
+      <p>Appointments coming into the workshop.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn btn-quiet" (click)="load()">Refresh</button>
+      <button type="button" class="btn btn-primary" (click)="openNew()">New booking</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-danger py-2 d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-exclamation-triangle me-2"></i>{{ error() }}</span>
+      <button type="button" class="btn-close" aria-label="Dismiss" (click)="error.set(null)"></button>
+    </div>
+  }
+
+  <div class="card form-panel mb-4" [hidden]="!formOpen()">
+    <div class="card-header">
+      <h2>{{ editingId() === null ? 'New booking' : 'Edit booking #' + editingId() }}</h2>
+    </div>
+    <div class="card-body">
+      <form #f="ngForm" (ngSubmit)="save()" class="row g-3">
+        <div class="col-12 col-md-4">
+          <label class="form-label" for="vehicle">Vehicle *</label>
+          <select id="vehicle" class="form-select form-select-sm" name="vehicleNumber" [(ngModel)]="form.vehicleNumber" (ngModelChange)="onVehicleChange()" required>
+            <option value="" disabled>Select vehicle</option>
+            @for (v of vehicles(); track v.id) {
+              <option [value]="v.vehicleNumber">{{ v.vehicleNumber }} - {{ v.make }} {{ v.model }} ({{ v.customerName }})</option>
+            }
+          </select>
+          <div class="field-hint">Not listed? <a routerLink="/vehicles">Add the vehicle</a> first.</div>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="ownerName">Customer</label>
+          <input id="ownerName" class="form-control form-control-sm" [value]="owner()?.customerName ?? ''" readonly tabindex="-1" placeholder="Filled from the vehicle">
+        </div>
+        <div class="col-12 col-md-2">
+          <label class="form-label" for="ownerPhone">Phone</label>
+          <input id="ownerPhone" class="form-control form-control-sm" [value]="owner()?.phone ?? ''" readonly tabindex="-1">
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label">Service type *</label>
+          <input type="text" class="form-control form-control-sm" name="serviceType" [(ngModel)]="form.serviceType" list="serviceTypes" required maxlength="100">
+          <datalist id="serviceTypes">
+            @for (s of serviceTypes; track s) {
+              <option [value]="s"></option>
+            }
+          </datalist>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Booking date *</label>
+          <input type="date" class="form-control form-control-sm" name="bookingDate" [(ngModel)]="form.bookingDate" required [attr.min]="editingId() === null ? today : null">
+        </div>
+        <div class="col-6 col-md-1">
+          <label class="form-label">Status</label>
+          <select class="form-select form-select-sm" name="status" [(ngModel)]="form.status">
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ s | label }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-12 col-md-9">
+          <label class="form-label">Notes</label>
+          <input type="text" class="form-control form-control-sm" name="notes" [(ngModel)]="form.notes" maxlength="500" placeholder="Complaint or special instructions">
+        </div>
+        <div class="col-12 col-md-3 d-flex align-items-end gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-grow-1" [disabled]="f.invalid || saving()">
+            {{ editingId() === null ? 'Save booking' : 'Save changes' }}
+          </button>
+          <button type="button" class="btn btn-quiet btn-sm" (click)="reset()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-md-8">
+      <input type="text" class="form-control form-control-sm" [(ngModel)]="search" placeholder="Search by customer, vehicle, service, date, or notes...">
+    </div>
+    <div class="col-12 col-md-4">
+      <select class="form-select form-select-sm" [(ngModel)]="statusFilter">
+        <option value="ALL">All statuses</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s | label }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>ID</th><th>Date</th><th>Customer</th><th>Vehicle</th><th>Service</th><th>Status</th><th>Notes</th><th class="text-end"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (b of filtered(); track b.id) {
+            <tr>
+              <td class="row-id text-nowrap">#{{ b.id }}</td>
+              <td class="text-nowrap">{{ b.bookingDate }}</td>
+              <td>{{ b.customerName }}<span class="who-id">#{{ b.customerId }}</span></td>
+              <td><span class="plate">{{ b.vehicleNumber }}</span></td>
+              <td>{{ b.serviceType }}</td>
+              <td><span class="badge" [class]="statusClass(b.status)">{{ b.status | label }}</span></td>
+              <td>{{ b.notes || '-' }}</td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn-row" title="Edit" aria-label="Edit" (click)="edit(b)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="btn-row danger" title="Delete" aria-label="Delete" (click)="remove(b)"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="text-center text-muted py-4">{{ loading() ? 'Loading...' : 'No matching bookings found.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

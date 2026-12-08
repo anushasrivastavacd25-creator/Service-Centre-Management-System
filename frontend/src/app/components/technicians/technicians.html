@@ -1,0 +1,104 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Technicians</h1>
+      <p>Who is on the floor and what they work on.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn btn-quiet" (click)="load()">Refresh</button>
+      <button type="button" class="btn btn-primary" (click)="openNew()">Add technician</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-danger py-2 d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-exclamation-triangle me-2"></i>{{ error() }}</span>
+      <button type="button" class="btn-close" aria-label="Dismiss" (click)="error.set(null)"></button>
+    </div>
+  }
+
+  <div class="card form-panel mb-4" [hidden]="!formOpen()">
+    <div class="card-header">
+      <h2>{{ editingId() === null ? 'Add technician' : 'Edit technician #' + editingId() }}</h2>
+    </div>
+    <div class="card-body">
+      <form #f="ngForm" (ngSubmit)="save()" class="row g-3">
+        <div class="col-12 col-md-3">
+          <label class="form-label">Name *</label>
+          <input type="text" class="form-control form-control-sm" name="name" [(ngModel)]="form.name" required minlength="2" maxlength="100" placeholder="Technician name">
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label">Specialization</label>
+          <input type="text" class="form-control form-control-sm" name="specialization" [(ngModel)]="form.specialization" maxlength="100" placeholder="e.g. Engine & Brakes">
+        </div>
+        <div class="col-12 col-md-2">
+          <label class="form-label" for="phone">Phone</label>
+          <input id="phone" type="text" inputmode="numeric" digitsOnly class="form-control form-control-sm" name="phone" #phone="ngModel"
+                 [(ngModel)]="form.phone" pattern="([0-9]{10})?" maxlength="10" placeholder="10 digits">
+          @if (phone.invalid && (phone.dirty || phone.touched)) {
+            <div class="field-hint error">Enter exactly 10 digits ({{ form.phone.length }}/10), or leave empty.</div>
+          } @else {
+            <div class="field-hint">{{ form.phone.length }}/10 digits</div>
+          }
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Availability</label>
+          <select class="form-select form-select-sm" name="availability" [(ngModel)]="form.availability">
+            <option value="AVAILABLE">Available</option>
+            <option value="BUSY">Busy</option>
+            <option value="ON_LEAVE">On leave</option>
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Status</label>
+          <select class="form-select form-select-sm" name="status" [(ngModel)]="form.status">
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </div>
+        <div class="col-12 d-flex gap-2">
+          <button type="submit" class="btn btn-primary btn-sm" [disabled]="f.invalid || saving()">
+            {{ editingId() === null ? 'Save technician' : 'Save changes' }}
+          </button>
+          <button type="button" class="btn btn-quiet btn-sm" (click)="reset()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <input type="text" class="form-control form-control-sm" [(ngModel)]="search" placeholder="Search technicians by name, specialization, phone, availability...">
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>ID</th><th>Name</th><th>Specialization</th><th>Phone</th><th>Availability</th><th>Status</th><th class="text-end"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (t of filtered(); track t.id) {
+            <tr>
+              <td class="row-id text-nowrap">#{{ t.id }}</td>
+              <td class="fw-semibold">{{ t.name }}</td>
+              <td>{{ t.specialization || '-' }}</td>
+              <td class="text-nowrap">{{ t.phone || '-' }}</td>
+              <td><span class="badge" [class]="availabilityClass(t.availability)">{{ t.availability | label }}</span></td>
+              <td><span class="badge" [class.bg-success]="t.status === 'ACTIVE'" [class.bg-secondary]="t.status !== 'ACTIVE'">{{ t.status | label }}</span></td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn-row" title="Edit" aria-label="Edit" (click)="edit(t)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="btn-row danger" title="Delete" aria-label="Delete" (click)="remove(t)"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">{{ loading() ? 'Loading...' : 'No matching technicians found.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

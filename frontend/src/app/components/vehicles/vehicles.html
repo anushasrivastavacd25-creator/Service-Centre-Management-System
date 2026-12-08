@@ -1,0 +1,133 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Vehicles</h1>
+      <p>Registered vehicles and their owners.</p>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="btn btn-quiet" (click)="load()">Refresh</button>
+      <button type="button" class="btn btn-primary" (click)="openNew()">Add vehicle</button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert-danger py-2 d-flex justify-content-between align-items-center">
+      <span><i class="bi bi-exclamation-triangle me-2"></i>{{ error() }}</span>
+      <button type="button" class="btn-close" aria-label="Dismiss" (click)="error.set(null)"></button>
+    </div>
+  }
+
+  <div class="card form-panel mb-4" [hidden]="!formOpen()">
+    <div class="card-header">
+      <h2>{{ editingId() === null ? 'Add vehicle' : 'Edit vehicle #' + editingId() }}</h2>
+    </div>
+    <div class="card-body">
+      <form #f="ngForm" (ngSubmit)="save()" class="row g-3">
+        <div class="col-12 col-md-3">
+          <label class="form-label">Vehicle number *</label>
+          <input type="text" class="form-control form-control-sm text-uppercase" name="vehicleNumber" [(ngModel)]="form.vehicleNumber"
+                 required maxlength="20" placeholder="e.g. KA01AB1234"
+                 #number="ngModel" pattern="[A-Za-z]{2}[ \-]*[0-9]{1,2}[ \-]*[A-Za-z]{0,3}[ \-]*[0-9]{4}">
+          @if (number.errors?.['pattern']) {
+            <div class="field-hint error">Use the form KA01AB1234.</div>
+          }
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="ownerName">Customer name *</label>
+          <input id="ownerName" type="text" class="form-control form-control-sm" name="ownerName" [(ngModel)]="ownerName"
+                 required minlength="2" maxlength="100" autocomplete="off" placeholder="Full name">
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="ownerPhone">Customer phone *</label>
+          <input id="ownerPhone" type="text" inputmode="numeric" digitsOnly class="form-control form-control-sm" name="ownerPhone"
+                 [(ngModel)]="ownerPhone" (ngModelChange)="onPhoneChange()" required pattern="[0-9]{10}" maxlength="10" autocomplete="off" placeholder="10 digits">
+          @if (ownerPhone.length === 10 && ownerName.trim()) {
+            <div class="field-hint">{{ matchingOwner() ? 'Existing customer #' + matchingOwner()!.id : 'Will be saved as a new customer' }}</div>
+          }
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="make">Make *</label>
+          <select id="make" class="form-select form-select-sm" name="makeChoice" [(ngModel)]="makeChoice" (ngModelChange)="onMakeChange()" required>
+            <option value="" disabled>Select make</option>
+            @for (m of makes; track m) {
+              <option [value]="m">{{ m }}</option>
+            }
+            <option [value]="other">Other</option>
+          </select>
+          @if (makeChoice === other) {
+            <input type="text" class="form-control form-control-sm mt-2" name="make" [(ngModel)]="form.make" required maxlength="50" aria-label="Make name" placeholder="Type the make">
+          }
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label" for="model">Model *</label>
+          @if (makeChoice !== other) {
+            <select id="model" class="form-select form-select-sm" name="modelChoice" [(ngModel)]="modelChoice" (ngModelChange)="onModelChange()" required [disabled]="!makeChoice">
+              <option value="" disabled>{{ makeChoice ? 'Select model' : 'Pick a make first' }}</option>
+              @for (m of models(); track m) {
+                <option [value]="m">{{ m }}</option>
+              }
+              <option [value]="other">Other</option>
+            </select>
+          }
+          @if (makeChoice === other || modelChoice === other) {
+            <input type="text" class="form-control form-control-sm" [class.mt-2]="makeChoice !== other" name="model" [(ngModel)]="form.model" required maxlength="50" aria-label="Model name" placeholder="Type the model">
+          }
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Year *</label>
+          <input type="number" class="form-control form-control-sm" name="year" [(ngModel)]="form.year" required min="1980" max="2100">
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label">Status</label>
+          <select class="form-select form-select-sm" name="status" [(ngModel)]="form.status">
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex align-items-end gap-2">
+          <button type="submit" class="btn btn-primary btn-sm flex-grow-1" [disabled]="f.invalid || saving()">
+            {{ editingId() === null ? 'Save vehicle' : 'Save changes' }}
+          </button>
+          <button type="button" class="btn btn-quiet btn-sm" (click)="reset()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <input type="text" class="form-control form-control-sm" [(ngModel)]="search" placeholder="Search by number, customer, make, model, year, or status...">
+  </div>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>ID</th><th>Vehicle number</th><th>Customer</th><th>Make</th><th>Model</th><th>Year</th><th>Status</th><th class="text-end"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of filtered(); track v.id) {
+            <tr>
+              <td class="row-id text-nowrap">#{{ v.id }}</td>
+              <td><span class="plate">{{ v.vehicleNumber }}</span></td>
+              <td>{{ v.customerName }}<span class="who-id">#{{ v.customerId }}</span></td>
+              <td>{{ v.make }}</td>
+              <td>{{ v.model }}</td>
+              <td>{{ v.year }}</td>
+              <td><span class="badge" [class.bg-success]="v.status === 'ACTIVE'" [class.bg-secondary]="v.status !== 'ACTIVE'">{{ v.status | label }}</span></td>
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn-row" title="Edit" aria-label="Edit" (click)="edit(v)"><i class="bi bi-pencil"></i></button>
+                <button type="button" class="btn-row danger" title="Delete" aria-label="Delete" (click)="remove(v)"><i class="bi bi-trash"></i></button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="text-center text-muted py-4">{{ loading() ? 'Loading...' : 'No matching vehicles found.' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
